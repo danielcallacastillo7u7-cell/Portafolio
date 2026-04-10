@@ -1,0 +1,690 @@
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daniel Calla — Software Engineer & AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --bg: #0a0a0a;
+        --surface: #111111;
+        --border: #1e1e1e;
+        --accent: #c8f562;
+        --accent2: #5bf5d4;
+        --text: #e8e8e8;
+        --muted: #555;
+        --mid: #888;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'DM Mono', monospace;
+        font-weight: 300;
+        line-height: 1.7;
+        overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 100;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.2rem 4rem;
+        border-bottom: 1px solid var(--border);
+        background: rgba(10,10,10,0.85);
+        backdrop-filter: blur(12px);
+    }
+
+    .nav-logo {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+        text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--mid);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        padding: 8rem 4rem 4rem;
+        gap: 4rem;
+        position: relative;
+    }
+
+    .hero-glow {
+        position: absolute;
+        top: 10%;
+        right: 10%;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(200,245,98,0.06) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .hero-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 1.5rem;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-name {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(3rem, 6vw, 5.5rem);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.4s forwards;
+    }
+
+    .hero-name span { color: var(--accent); }
+
+    .hero-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--mid);
+        margin-top: 1rem;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .hero-desc {
+        font-size: 0.85rem;
+        color: var(--mid);
+        margin-top: 1.5rem;
+        max-width: 480px;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.8s forwards;
+    }
+
+    .hero-cta {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        opacity: 0;
+        animation: fadeUp 0.8s 1s forwards;
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--accent);
+        color: #0a0a0a;
+        padding: 0.75rem 1.75rem;
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(200,245,98,0.25);
+    }
+
+    .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid var(--border);
+        color: var(--mid);
+        padding: 0.75rem 1.75rem;
+        font-family: 'Syne', sans-serif;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* HERO RIGHT - CARD */
+    .hero-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 2.5rem;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .card-tag {
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent2);
+        margin-bottom: 1.5rem;
+    }
+
+    .skill-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .skill-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.75rem;
+        color: var(--mid);
+    }
+    .skill-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+    }
+    .skill-dot.blue { background: var(--accent2); }
+
+    .status-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.7rem;
+        color: var(--mid);
+    }
+    .status-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 2s infinite;
+    }
+
+    /* SECTIONS */
+    section {
+        padding: 6rem 4rem;
+        border-top: 1px solid var(--border);
+        position: relative;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: baseline;
+        gap: 1.5rem;
+        margin-bottom: 4rem;
+    }
+
+    .section-num {
+        font-size: 0.65rem;
+        color: var(--accent);
+        letter-spacing: 0.15em;
+    }
+
+    .section-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -0.02em;
+    }
+
+    /* EXPERIENCE */
+    .exp-list { display: flex; flex-direction: column; gap: 0; }
+
+    .exp-item {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 3rem;
+        padding: 2.5rem 0;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+    }
+    .exp-item:first-child { border-top: 1px solid var(--border); }
+
+    .exp-meta {}
+    .exp-company {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text);
+    }
+    .exp-period {
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-top: 0.25rem;
+        letter-spacing: 0.05em;
+    }
+
+    .exp-role {
+        font-family: 'Syne', sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .exp-desc {
+        font-size: 0.82rem;
+        color: var(--mid);
+        line-height: 1.8;
+    }
+
+    .exp-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .tag {
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.3rem 0.75rem;
+        border: 1px solid var(--border);
+        color: var(--muted);
+    }
+    .tag.accent { border-color: rgba(200,245,98,0.3); color: var(--accent); }
+    .tag.blue { border-color: rgba(91,245,212,0.3); color: var(--accent2); }
+
+    /* SKILLS SECTION */
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .skill-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        transition: border-color 0.2s, transform 0.2s;
+    }
+    .skill-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-3px);
+    }
+
+    .skill-card-icon {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .skill-card-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+        letter-spacing: 0.05em;
+    }
+
+    .skill-card-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .skill-pill {
+        font-size: 0.65rem;
+        padding: 0.25rem 0.6rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--mid);
+        letter-spacing: 0.05em;
+    }
+
+    /* CONTACT */
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: start;
+    }
+
+    .contact-intro {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+    .contact-intro span { color: var(--accent); }
+
+    .contact-sub {
+        font-size: 0.82rem;
+        color: var(--mid);
+        margin-top: 1rem;
+        line-height: 1.8;
+    }
+
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+
+    .contact-link {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--border);
+        text-decoration: none;
+        color: var(--text);
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .contact-link:hover { border-color: var(--accent); background: rgba(200,245,98,0.03); }
+
+    .contact-link-icon {
+        font-size: 1.1rem;
+        width: 2rem;
+        text-align: center;
+    }
+
+    .contact-link-text { flex: 1; }
+    .contact-link-label {
+        font-size: 0.65rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        display: block;
+    }
+    .contact-link-value {
+        font-size: 0.82rem;
+        color: var(--text);
+        margin-top: 0.15rem;
+        display: block;
+    }
+
+    .contact-link-arrow { color: var(--muted); font-size: 0.8rem; }
+
+    /* FOOTER */
+    footer {
+        padding: 2rem 4rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.7rem;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* SCROLL REVEAL */
+    .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+        nav { padding: 1rem 1.5rem; }
+        .nav-links { display: none; }
+        .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+        .hero-card { display: none; }
+        section { padding: 4rem 1.5rem; }
+        .exp-item { grid-template-columns: 1fr; gap: 0.75rem; }
+        .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+        footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+    </style>
+    </head>
+    <body>
+
+    <!-- NAV -->
+    <nav>
+    <a href="#" class="nav-logo">DCC</a>
+    <ul class="nav-links">
+        <li><a href="#experiencia">Experiencia</a></li>
+        <li><a href="#habilidades">Habilidades</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" style="border-top:none; padding-top: 8rem;">
+    <div class="hero-glow"></div>
+    <div>
+        <p class="hero-label">// Software Engineer & AI</p>
+        <h1 class="hero-name">Daniel<br><span>Fernando</span><br>Calla C.</h1>
+        <p class="hero-title">Ingeniería de Software · Inteligencia Artificial</p>
+        <p class="hero-desc">
+        Desarrollador mid-level especializado en construcción de sistemas web modernos y soluciones con IA. Enfocado en código limpio, experiencias de usuario sólidas y gestión eficiente de datos.
+        </p>
+        <div class="hero-cta">
+        <a href="#contacto" class="btn-primary">Contáctame →</a>
+        <a href="https://github.com/danielcallacastillo7u7-cell" target="_blank" class="btn-ghost">GitHub ↗</a>
+        </div>
+    </div>
+
+    <div class="hero-card">
+        <p class="card-tag">// Stack principal</p>
+        <div class="skill-grid">
+        <div class="skill-item"><span class="skill-dot"></span>React.js</div>
+        <div class="skill-item"><span class="skill-dot blue"></span>Python</div>
+        <div class="skill-item"><span class="skill-dot"></span>Inteligencia Artificial</div>
+        <div class="skill-item"><span class="skill-dot blue"></span>Bases de Datos</div>
+        <div class="skill-item"><span class="skill-dot"></span>UI / UX</div>
+        <div class="skill-item"><span class="skill-dot blue"></span>Diseño Web</div>
+        </div>
+        <div class="status-bar">
+        <div class="status-dot"></div>
+        <span>Disponible para proyectos · Mollendo, Perú</span>
+        </div>
+    </div>
+    </section>
+
+    <!-- EXPERIENCIA -->
+    <section id="experiencia">
+    <div class="section-header reveal">
+        <span class="section-num">01 —</span>
+        <h2 class="section-title">Experiencia</h2>
+    </div>
+
+    <div class="exp-list">
+        <div class="exp-item reveal">
+        <div class="exp-meta">
+            <div class="exp-company">Club Catarindo</div>
+            <div class="exp-period">Mid-level · Desarrollo Web</div>
+        </div>
+        <div>
+            <div class="exp-role">Desarrollador Web & Sistemas</div>
+            <p class="exp-desc">
+            Diseño y desarrollo de la página web oficial del club, incluyendo la arquitectura frontend con React. Además, construcción de un sistema de gestión de pagos a medida para el control interno de socios y actividades del club.
+            </p>
+            <div class="exp-tags">
+            <span class="tag accent">React</span>
+            <span class="tag blue">Sistema de pagos</span>
+            <span class="tag">Diseño Web</span>
+            <span class="tag">Frontend</span>
+            </div>
+        </div>
+        </div>
+
+        <div class="exp-item reveal">
+        <div class="exp-meta">
+            <div class="exp-company">Asercap</div>
+            <div class="exp-period">Mid-level · Gestión & Diseño</div>
+        </div>
+        <div>
+            <div class="exp-role">Gestor de Registros & Publicidad</div>
+            <p class="exp-desc">
+            Administración y gestión de la base de datos de inscritos de la institución, asegurando integridad y organización de la información. Paralelamente, responsable del diseño de materiales publicitarios y comunicaciones institucionales.
+            </p>
+            <div class="exp-tags">
+            <span class="tag accent">Base de Datos</span>
+            <span class="tag blue">Diseño Gráfico</span>
+            <span class="tag">Publicidad</span>
+            <span class="tag">Gestión de Datos</span>
+            </div>
+        </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- HABILIDADES -->
+    <section id="habilidades">
+    <div class="section-header reveal">
+        <span class="section-num">02 —</span>
+        <h2 class="section-title">Habilidades</h2>
+    </div>
+
+    <div class="skills-grid">
+        <div class="skill-card reveal">
+        <div class="skill-card-icon">⚛️</div>
+        <div class="skill-card-title">Frontend</div>
+        <div class="skill-card-items">
+            <span class="skill-pill">React.js</span>
+            <span class="skill-pill">HTML5</span>
+            <span class="skill-pill">CSS3</span>
+            <span class="skill-pill">JavaScript</span>
+            <span class="skill-pill">Responsive Design</span>
+        </div>
+        </div>
+
+        <div class="skill-card reveal">
+        <div class="skill-card-icon">🤖</div>
+        <div class="skill-card-title">Inteligencia Artificial</div>
+        <div class="skill-card-items">
+            <span class="skill-pill">Python</span>
+            <span class="skill-pill">Machine Learning</span>
+            <span class="skill-pill">Modelos IA</span>
+            <span class="skill-pill">Automatización</span>
+        </div>
+        </div>
+
+        <div class="skill-card reveal">
+        <div class="skill-card-icon">🗄️</div>
+        <div class="skill-card-title">Datos & Backend</div>
+        <div class="skill-card-items">
+            <span class="skill-pill">SQL</span>
+            <span class="skill-pill">Gestión BD</span>
+            <span class="skill-pill">APIs REST</span>
+            <span class="skill-pill">Node.js</span>
+        </div>
+        </div>
+
+        <div class="skill-card reveal">
+        <div class="skill-card-icon">🎨</div>
+        <div class="skill-card-title">Diseño & Herramientas</div>
+        <div class="skill-card-items">
+            <span class="skill-pill">Diseño Gráfico</span>
+            <span class="skill-pill">UI/UX</span>
+            <span class="skill-pill">Git & GitHub</span>
+            <span class="skill-pill">Figma</span>
+        </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto">
+    <div class="contact-grid">
+        <div class="reveal">
+        <h2 class="contact-intro">¿Tienes un<br>proyecto en <span>mente?</span></h2>
+        <p class="contact-sub">
+            Estoy disponible para proyectos freelance, colaboraciones y oportunidades laborales. No dudes en escribirme.
+        </p>
+        </div>
+
+        <div class="contact-links reveal">
+        <a href="mailto:callacastillodaniel@gmail.com" class="contact-link">
+            <div class="contact-link-icon">✉️</div>
+            <div class="contact-link-text">
+            <span class="contact-link-label">Email</span>
+            <span class="contact-link-value">callacastillodaniel@gmail.com</span>
+            </div>
+            <span class="contact-link-arrow">↗</span>
+        </a>
+
+        <a href="https://www.linkedin.com/in/daniel-fernando-calla-castillo-0a28b73ba" target="_blank" class="contact-link">
+            <div class="contact-link-icon">💼</div>
+            <div class="contact-link-text">
+            <span class="contact-link-label">LinkedIn</span>
+            <span class="contact-link-value">Daniel Fernando Calla Castillo</span>
+            </div>
+            <span class="contact-link-arrow">↗</span>
+        </a>
+
+        <a href="https://github.com/danielcallacastillo7u7-cell" target="_blank" class="contact-link">
+            <div class="contact-link-icon">⌨️</div>
+            <div class="contact-link-text">
+            <span class="contact-link-label">GitHub</span>
+            <span class="contact-link-value">danielcallacastillo7u7-cell</span>
+            </div>
+            <span class="contact-link-arrow">↗</span>
+        </a>
+        </div>
+    </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+    <span>© 2026 Daniel Fernando Calla Castillo</span>
+    <span>Software Engineer & AI · Mollendo, Perú</span>
+    </footer>
+
+    <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            observer.unobserve(e.target);
+        }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+    </body>
+    </html>
